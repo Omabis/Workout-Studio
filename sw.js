@@ -1,4 +1,4 @@
-const CACHE = 'workout-studio-v3';
+const CACHE = 'workout-studio-v4';
 const CORE = ['./', './index.html', './manifest-v2.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png'];
 
 self.addEventListener('install', (e) => {

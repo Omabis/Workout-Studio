@@ -15,6 +15,8 @@
   img { width: 96px; height: 96px; border-radius: 24px; }
   h1 { font-size: 22px; margin: 16px 0 6px; }
   p { color: #abacb3; font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  a[hidden] { display: none; }
+  #openBtn { background: transparent; border: 1px solid #3a4148; margin-top: 10px; }
   a { display: inline-block; background: #33b06a; color: #fff; text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 50px; }
 </style>
 </head>
@@ -23,14 +25,25 @@
   <img src="icon-192-v2.png" alt="">
   <h1>Workout Studio</h1>
   <p id="msg">Opening your training app…</p>
-  <a href="https://claude.ai/artifact/7CWYhvmrS6zesfbGD9cSD5">Open Workout Studio</a>
+  <a id="installBtn" href="#" hidden>Install app</a>
+  <a id="openBtn" href="https://claude.ai/artifact/7CWYhvmrS6zesfbGD9cSD5">Open Workout Studio</a>
 </main>
 <script>
   var target = 'https://claude.ai/artifact/7CWYhvmrS6zesfbGD9cSD5';
   var installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
   if (installed && navigator.onLine !== false) location.replace(target);
-  else if (!installed) document.getElementById('msg').textContent = 'Install this page from Chrome’s menu, then open it from your app drawer.';
+  else if (!installed) document.getElementById('msg').textContent = 'Use Chrome’s ⋮ menu → Install app (not “Create shortcut”).';
   else document.getElementById('msg').textContent = 'You’re offline. Connect to open your training app.';
+  var deferred = null, btn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+    document.getElementById('msg').textContent = 'Tap Install app to add it to your home screen.';
+  });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault(); if (!deferred) return;
+    deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { document.getElementById('msg').textContent = 'Installed. Open it from your home screen.'; });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

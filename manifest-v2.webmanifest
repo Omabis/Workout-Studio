@@ -2,7 +2,7 @@
   "name": "Workout Studio",
   "short_name": "Workout Studio",
   "description": "Your training plan, demos and log.",
-  "start_url": "./?app=ws2",
+  "start_url": "./?app=ws3",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -28,5 +28,5 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./?app=ws2"
+  "id": "./?app=ws3"
 }
