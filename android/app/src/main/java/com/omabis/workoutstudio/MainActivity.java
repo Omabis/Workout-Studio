@@ -17,6 +17,13 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "https://omabis.github.io/Workout-Studio/";
     private static final String APP_HOST = "omabis.github.io";
     private WebView web;
+    private long loadedAt = 0;
+
+    /** Always fetch the newest version of the page, so plan and design updates show right away. */
+    private void loadFresh() {
+        loadedAt = System.currentTimeMillis();
+        web.loadUrl(APP_URL + "?t=" + loadedAt);
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -54,8 +61,15 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(APP_URL);
+        if (savedInstanceState != null && web.restoreState(savedInstanceState) != null) loadedAt = System.currentTimeMillis();
+        else loadFresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Coming back after a while: reload so updates appear without closing the app.
+        if (loadedAt > 0 && System.currentTimeMillis() - loadedAt > 10 * 60 * 1000) loadFresh();
     }
 
     @Override
