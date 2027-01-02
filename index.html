@@ -1329,6 +1329,7 @@ function renderNav() {
 
 
 /* ---------- Progress ---------- */
+var APP_VERSION = '2027.01.02-3';
 function weekStartOf(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - d.getDay()); return isoDate(d); }
 function addDays(iso, n) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return isoDate(d); }
 function shortDate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
@@ -1421,6 +1422,7 @@ function renderProgress() {
     el('div', { class: 'card-head' }, [el('h2', { text: 'Body weight' }), el('span', { text: wp.length ? wp.length + ' entries' : '' })]),
     el('div', { class: 'card-body' }, wp.length >= 2 ? [lineChart(wp)] : [el('p', { class: 'prog-note', text: 'Add your weight under “After the workout” to see the trend here.' })])
   ]));
+  view.appendChild(el('p', { class: 'prog-note', style: 'text-align:center;margin:18px 0 0', text: 'Version ' + APP_VERSION }));
 }
 
 function route() {
