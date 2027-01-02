@@ -132,7 +132,7 @@ textarea { min-height: 80px; resize: vertical; line-height: 1.4; }
 .empty { padding: 18px 0 8px; font-size: 15px; color: var(--muted); }
 .note { font-size: 14px; color: var(--muted); margin: -6px 2px 12px; }
 
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bar); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bar); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr 1fr; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabbar a { position: relative; color: var(--muted); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 12px; font-size: 13px; font-weight: 600; }
 .tabbar a::before { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 3px; background: transparent; }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -323,6 +323,26 @@ input[type="text"], input[type="date"], input[type="number"], textarea, select {
 :root[data-theme="light"] .theme-btn .ic-moon { display: block; }
 .top-right { gap: 8px; }
 
+
+/* ===== Progress ===== */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--card); border-radius: var(--r); padding: 12px 12px 10px; }
+.stat b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.stat span { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.chart { display: block; width: 100%; height: auto; }
+.chart .bar { fill: var(--raise); }
+.chart .bar.on { fill: var(--acc); }
+.chart .goal { stroke: var(--muted); stroke-dasharray: 3 4; stroke-width: 1; opacity: .6; }
+.chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.chart .val { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.chart .line { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--acc); }
+.grid-weeks { display: grid; grid-template-columns: 64px repeat(8, 1fr); gap: 6px 4px; align-items: center; font-size: 12px; }
+.grid-weeks .lbl { color: var(--muted); }
+.grid-weeks .hd { color: var(--muted); text-align: center; font-size: 11px; }
+.grid-weeks .dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto; background: var(--raise); }
+.grid-weeks .dot.on { background: var(--acc); }
+.prog-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 /* ===== Sign-in ===== */
 .signin { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 24px; }
 .signin[hidden] { display: none; }
@@ -362,6 +382,7 @@ input[type="text"], input[type="date"], input[type="number"], textarea, select {
 <nav class="tabbar" aria-label="Sections">
   <a href="#day-1" id="tabWorkout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 10C7.5 4.5 16.5 4.5 15.5 10"/><circle cx="12" cy="14.5" r="5.5"/></svg><span>Workout</span></a>
   <a href="#log" id="tabLog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg><span>Log</span></a>
+  <a href="#progress" id="tabProgress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V14M10 20V9M16 20v-6M22 20V5"/></svg><span>Progress</span></a>
 </nav>
 
 <script src="supabase.js"></script>
@@ -724,6 +745,7 @@ function initStore() {
           if (statusErr) setStatus('');
         }
         if (state.route === 'log') renderLog();
+        else if (state.route === 'progress') renderProgress();
         else if (!state.touched) renderDay();
       }, function () {
         clearTimeout(slow);
@@ -847,6 +869,12 @@ function logForm() {
     el('div', { class: 'log-form' }, [
       chipRow('How do you feel?', 'feel', ['Great', 'Good', 'Tired', 'Wrecked']),
       textRow('What would you change?', 'change', 'e.g. heavier swings, swap the dips, fewer rounds'),
+      (function () {
+        var inp = el('input', { type: 'number', id: 'f-weight', inputmode: 'decimal', step: '0.1', min: '30', max: '250', placeholder: 'e.g. 83.5' });
+        inp.value = currentEntry().weight || '';
+        inp.addEventListener('input', function () { var e = clone(currentEntry()); e.weight = inp.value; commit(e); });
+        return el('div', { class: 'row' }, [el('label', { class: 'field-label', for: 'f-weight', text: 'Body weight today (kg, optional)' }), inp]);
+      })(),
       el('p', { class: 'hint', text: window.claude ? 'Tell Claude “check my notes” and it will update the plan.' : 'Tell Claude “check my notes” and it will update the plan.' }),
       status
     ])
@@ -1197,17 +1225,115 @@ function renderNav() {
     nav.appendChild(a);
   });
   var tw = document.getElementById('tabWorkout'), tl = document.getElementById('tabLog'), mt = document.getElementById('modeToggle');
-  var homeMode = state.route === 'home' || (state.route === 'log' && state.lastMode === 'home');
+  var homeMode = state.route === 'home' || ((state.route === 'log' || state.route === 'progress') && state.lastMode === 'home');
   tw.setAttribute('href', '#' + hashFor(homeMode ? state.homeDay : state.gymDay));
-  if (state.route === 'log') { tl.setAttribute('aria-current', 'page'); tw.removeAttribute('aria-current'); }
-  else { tw.setAttribute('aria-current', 'page'); tl.removeAttribute('aria-current'); }
+  var tp = document.getElementById('tabProgress');
+  [tw, tl, tp].forEach(function (t) { t.removeAttribute('aria-current'); });
+  (state.route === 'log' ? tl : state.route === 'progress' ? tp : tw).setAttribute('aria-current', 'page');
   mt.setAttribute('aria-checked', homeMode ? 'true' : 'false');
+}
+
+
+/* ---------- Progress ---------- */
+function weekStartOf(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - d.getDay()); return isoDate(d); }
+function addDays(iso, n) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return isoDate(d); }
+function shortDate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+function svgEl(tag, attrs, text) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
+function barChart(weeks, vals, goal, fmt) {
+  var W = 340, H = 150, top = 18, bottom = 22, n = weeks.length, gap = 8, bw = (W - gap * (n - 1)) / n;
+  var max = Math.max(goal || 0, Math.max.apply(null, vals), 1);
+  var svg = svgEl('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+  var y = function (v) { return top + (H - top - bottom) * (1 - v / max); };
+  if (goal) svg.appendChild(svgEl('line', { class: 'goal', x1: 0, x2: W, y1: y(goal), y2: y(goal) }));
+  vals.forEach(function (v, i) {
+    var x = i * (bw + gap), h = Math.max(H - bottom - y(v), v ? 3 : 2);
+    svg.appendChild(svgEl('rect', { class: 'bar' + (goal ? (v >= goal ? ' on' : '') : (v ? ' on' : '')), x: x, y: H - bottom - h, width: bw, height: h, rx: 4 }));
+    if (v) svg.appendChild(svgEl('text', { class: 'val', x: x + bw / 2, y: H - bottom - h - 5, 'text-anchor': 'middle' }, fmt ? fmt(v) : String(v)));
+    svg.appendChild(svgEl('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }, i === n - 1 ? 'Now' : shortDate(weeks[i])));
+  });
+  return svg;
+}
+function lineChart(points) {
+  var W = 340, H = 140, pad = 24, vs = points.map(function (p) { return p[1]; });
+  var lo = Math.min.apply(null, vs) - 0.5, hi = Math.max.apply(null, vs) + 0.5;
+  var svg = svgEl('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+  var x = function (i) { return pad + (W - pad * 2) * (points.length === 1 ? 0.5 : i / (points.length - 1)); };
+  var y = function (v) { return 14 + (H - 40) * (1 - (v - lo) / (hi - lo)); };
+  svg.appendChild(svgEl('path', { class: 'line', d: points.map(function (p, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(p[1]); }).join(' ') }));
+  points.forEach(function (p, i) {
+    svg.appendChild(svgEl('circle', { class: 'pt', cx: x(i), cy: y(p[1]), r: 3.5 }));
+    if (i === 0 || i === points.length - 1) {
+      svg.appendChild(svgEl('text', { class: 'val', x: x(i), y: y(p[1]) - 8, 'text-anchor': 'middle' }, p[1] + ' kg'));
+      svg.appendChild(svgEl('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, shortDate(p[0])));
+    }
+  });
+  return svg;
+}
+function renderProgress() {
+  view.textContent = '';
+  var sessions = Object.keys(state.logs).map(function (id) { return state.logs[id]; })
+    .filter(function (e) { return e && e.date && e.day && Object.keys(e.done || {}).length > 0; });
+  var thisWk = weekStartIso(), N = 8, weeks = [];
+  for (var i = N - 1; i >= 0; i--) weeks.push(addDays(thisWk, -7 * i));
+  var perWeek = weeks.map(function () { return 0; }), exPerWeek = weeks.map(function () { return 0; });
+  var dayHit = {}; // week -> {dayN: true}
+  sessions.forEach(function (e) {
+    var wi = weeks.indexOf(weekStartOf(e.date));
+    if (wi < 0) return;
+    perWeek[wi]++; exPerWeek[wi] += Object.keys(e.done).length;
+    (dayHit[wi] = dayHit[wi] || {})[e.day] = true;
+  });
+  var GOAL = 4, streak = 0;
+  for (var k = N - 2; k >= 0; k--) { if (perWeek[k] >= GOAL) streak++; else break; }
+  if (perWeek[N - 1] >= GOAL) streak++;
+  var last4 = perWeek.slice(N - 5, N - 1), avg = last4.reduce(function (a, b) { return a + b; }, 0) / 4;
+
+  view.appendChild(el('div', { class: 'stats' }, [
+    el('div', { class: 'stat' }, [el('b', { text: perWeek[N - 1] + ' / ' + GOAL }), el('span', { text: 'Sessions this week' })]),
+    el('div', { class: 'stat' }, [el('b', { text: (Math.round(avg * 10) / 10).toString() }), el('span', { text: 'Weekly average, last 4' })]),
+    el('div', { class: 'stat' }, [el('b', { text: String(streak) }), el('span', { text: streak === 1 ? 'Week on target' : 'Weeks on target in a row' })])
+  ]));
+
+  view.appendChild(el('section', { class: 'card full' }, [
+    el('div', { class: 'card-head' }, [el('h2', { text: 'Sessions per week' }), el('span', { text: 'Target ' + GOAL })]),
+    el('div', { class: 'card-body' }, [barChart(weeks, perWeek, GOAL), el('p', { class: 'prog-note', text: 'Green weeks hit the target. Home workouts count too.' })])
+  ]));
+
+  view.appendChild(el('section', { class: 'card full' }, [
+    el('div', { class: 'card-head' }, [el('h2', { text: 'Exercises done per week' })]),
+    el('div', { class: 'card-body' }, [barChart(weeks, exPerWeek, 0)])
+  ]));
+
+  var grid = el('div', { class: 'grid-weeks' });
+  grid.appendChild(el('span', {}));
+  weeks.forEach(function (w, i) { grid.appendChild(el('span', { class: 'hd', text: i === N - 1 ? 'Now' : shortDate(w).split(' ')[1] })); });
+  DAYS.forEach(function (d) {
+    grid.appendChild(el('span', { class: 'lbl', text: d.short }));
+    weeks.forEach(function (w, i) { grid.appendChild(el('span', { class: 'dot' + (dayHit[i] && dayHit[i][d.n] ? ' on' : ''), title: d.short + ', week of ' + shortDate(w) })); });
+  });
+  var homeRow = el('span', { class: 'lbl', text: 'Home' });
+  grid.appendChild(homeRow);
+  weeks.forEach(function (w, i) { var h = dayHit[i] && (dayHit[i][11] || dayHit[i][12] || dayHit[i][13]); grid.appendChild(el('span', { class: 'dot' + (h ? ' on' : '') })); });
+  view.appendChild(el('section', { class: 'card full' }, [
+    el('div', { class: 'card-head' }, [el('h2', { text: 'Which days you trained' }), el('span', { text: 'Last 8 weeks' })]),
+    el('div', { class: 'card-body' }, [grid])
+  ]));
+
+  var wts = sessions.concat(Object.keys(state.logs).map(function (id) { return state.logs[id]; }))
+    .filter(function (e) { return e && e.date && e.weight && !isNaN(parseFloat(e.weight)); })
+    .reduce(function (m, e) { m[e.date] = parseFloat(e.weight); return m; }, {});
+  var wp = Object.keys(wts).sort().slice(-20).map(function (d) { return [d, wts[d]]; });
+  view.appendChild(el('section', { class: 'card full' }, [
+    el('div', { class: 'card-head' }, [el('h2', { text: 'Body weight' }), el('span', { text: wp.length ? wp.length + ' entries' : '' })]),
+    el('div', { class: 'card-body' }, wp.length >= 2 ? [lineChart(wp)] : [el('p', { class: 'prog-note', text: 'Add your weight under “After the workout” to see the trend here.' })])
+  ]));
 }
 
 function route() {
   var h = (location.hash || '').replace('#', ''), m = /^day-([1-5])$/.exec(h);
   cancelAnimationFrame(raf);
   if (h === 'log') { state.route = 'log'; paint(null); renderNav(); renderLog(); window.scrollTo(0, 0); return; }
+  if (h === 'progress') { state.route = 'progress'; paint(null); renderNav(); renderProgress(); window.scrollTo(0, 0); return; }
   var hm = /^home(?:-([abc]))?$/.exec(h), r = hm ? 'home' : 'day', n;
   if (hm) n = hm[1] ? 11 + 'abc'.indexOf(hm[1]) : state.homeDay;
   else n = m ? +m[1] : (h === 'recovery' ? 0 : dayFor(new Date()));
