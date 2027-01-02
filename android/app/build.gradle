@@ -39,7 +39,4 @@ android {
     }
 }
 
-dependencies {
-    // Opens Workout Studio in Chrome (Trusted Web Activity), so your Claude sign-in carries over.
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
-}
+// No libraries: a plain Android WebView shows the Workout Studio site full screen.
