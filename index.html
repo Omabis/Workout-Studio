@@ -343,6 +343,74 @@ input[type="text"], input[type="date"], input[type="number"], textarea, select {
 .grid-weeks .dot { width: 14px; height: 14px; border-radius: 50%; margin: 0 auto; background: var(--raise); }
 .grid-weeks .dot.on { background: var(--acc); }
 .prog-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+
+/* ===== Mono redesign (Jan 2027) ===== */
+:root { --r: 18px; --r-sm: 12px; }
+.wrap { padding: calc(env(safe-area-inset-top) + 12px) 16px 120px; max-width: 560px; }
+.top { align-items: center; margin-bottom: 18px; }
+.top h1 { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.top h1 .mark { width: 30px; height: 30px; border-radius: 9px; }
+#dateline { display: none; }
+.mode, .theme-btn { background: var(--card); }
+.theme-btn { width: 34px; height: 34px; border-radius: 17px; }
+
+/* Week strip */
+.days.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: transparent; padding: 0; margin-bottom: 16px; }
+.days.week a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 10px; border-radius: 14px; text-decoration: none; }
+.days.week .wk-l { font-size: 11px; font-weight: 500; color: var(--muted); margin: 0; }
+.days.week .tile { height: 34px; width: 34px; border-radius: 17px; font-size: 16px; font-weight: 650; background: transparent; color: var(--ink); display: grid; place-items: center; }
+.days.week a span:not(.did):not(.wk-l) { font-size: 10.5px; font-weight: 500; color: var(--muted); margin: 0; }
+.days.week a.today .tile { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.days.week a[aria-current="page"] { background: var(--card); }
+.days.week a[aria-current="page"] .tile { background: var(--ink); color: var(--bg); box-shadow: none; }
+.days.week a[aria-current="page"] span:not(.did) { color: var(--ink); }
+.days.week a.today span:not(.did)::after { display: none; }
+.days.week .did { position: absolute; top: 24px; right: calc(50% - 22px); width: 14px; height: 14px; border-radius: 50%; background: var(--acc); color: var(--acc-on); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+.days.week a[aria-current="page"] .did { box-shadow: 0 0 0 2px var(--card); }
+.days:not(.week) { border-radius: var(--r); }
+
+/* Session hero */
+.card { border-radius: var(--r); }
+.card.session .card-head.hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 18px 16px; }
+.card.session .card-head.hero::after { display: none; }
+.hero-text { min-width: 0; }
+.hero .eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.card.session .hero h2 { font-size: 28px; font-weight: 750; letter-spacing: -.025em; line-height: 1.08; margin: 0; }
+.hero .hero-meta { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.hero-r { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--acc) var(--pct), var(--raise) 0); -webkit-mask: radial-gradient(circle 26px, transparent 25px, #000 26px); mask: radial-gradient(circle 26px, transparent 25px, #000 26px); position: relative; }
+.hero-r .ring + .icon-btn { width: 30px; height: 30px; }
+#ringNum { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+.hero-r { position: relative; }
+.hero-r .ring-wrap { position: relative; }
+.card.session .card-body { padding: 0 18px 8px; }
+
+/* Blocks and exercise rows */
+.block { padding-top: 18px; }
+.block-label { margin-bottom: 4px; }
+.block-label b { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.warm { color: var(--ink); opacity: .85; }
+.ex { border-top: 1px solid var(--line); }
+.block-label + .ex { border-top: 0; }
+.ex-row { min-height: 56px; gap: 14px; }
+.tick { width: 26px; height: 26px; border-width: 1.5px; }
+.ex.done .tick { background: var(--acc); border-color: var(--acc); }
+.ex-name { font-size: 15.5px; font-weight: 550; }
+.ex.done .ex-name { color: var(--muted); }
+.ex-reps > span:not(.chev):not(.ex-last) { background: var(--raise); color: var(--ink); font-size: 13px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.demo svg { border-radius: 16px; }
+
+/* Floating tab bar */
+.tabbar { left: 50%; right: auto; bottom: calc(env(safe-area-inset-bottom) + 12px); transform: translateX(-50%); width: min(92vw, 360px); border: 1px solid var(--line); border-radius: 26px; padding: 6px; gap: 4px; background: color-mix(in srgb, var(--card) 96%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.tabbar a { border-radius: 20px; padding: 8px 6px; gap: 3px; font-size: 11px; }
+.tabbar a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.tabbar svg { width: 21px; height: 21px; }
+
+/* Progress and log pages pick up the same cards */
+.stat { border-radius: var(--r); padding: 14px; }
+.stat b { font-size: 26px; font-weight: 750; letter-spacing: -.03em; }
+.card-head h2 { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 /* ===== Sign-in ===== */
 .signin { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 24px; }
 .signin[hidden] { display: none; }
@@ -369,7 +437,7 @@ input[type="text"], input[type="date"], input[type="number"], textarea, select {
 </div>
 <div class="wrap">
   <header class="top">
-    <h1>Workout Studio</h1>
+    <h1><img class="mark" src="icon-192-v2.png" alt="">Workout Studio</h1>
     <div class="top-right">
       <button class="mode" id="modeToggle" type="button" role="switch" aria-checked="false" aria-label="Home workout mode"><svg class="ic-gym" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 10C7.5 4.5 16.5 4.5 15.5 10"/><circle cx="12" cy="14.5" r="5.5"/></svg><svg class="ic-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></svg></button>
       <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to light mode"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
@@ -835,6 +903,7 @@ function updateProgress() {
   var done = Object.keys(currentEntry().done).length;
   var total = countItems(day);
   p.textContent = done + ' of ' + total + ' done';
+  var rn = document.getElementById('ringNum'); if (rn) rn.textContent = Math.round(done / total * 100) + '%';
   var card = p.closest('.card'); if (card) card.style.setProperty('--pct', Math.round(done / total * 100) + '%');
   renderNow();
 }
@@ -1078,16 +1147,23 @@ function renderDay(keepScroll) {
     var jv = JULIA_STRETCH[weekIdx(JULIA_STRETCH.length)];
     body.appendChild(el('a', { class: 'yt-small', href: yt(jv), target: '_blank', rel: 'noopener', text: '▶ Or follow Julia Reppel this week: ' + jv }));
   }
+  var total0 = countItems(day), done0 = Object.keys(currentEntry().done).length;
+  var eyebrow = day.home ? 'Home ' + day.letter : (day.n ? day.tag + ' · Day ' + day.n : 'Recovery');
   view.appendChild(el('section', { class: 'card session' }, [
-    el('div', { class: 'card-head' }, [
-      el('h2', { text: dayLabel(day) }),
-      el('div', { class: 'head-r' }, [
-        el('span', { id: 'progress', text: day.tag }),
+    el('div', { class: 'card-head hero' }, [
+      el('div', { class: 'hero-text' }, [
+        el('p', { class: 'eyebrow', text: eyebrow }),
+        el('h2', { text: day.title }),
+        el('p', { class: 'hero-meta', id: 'progress', text: done0 + ' of ' + total0 + ' done' })
+      ]),
+      el('div', { class: 'hero-r' }, [
+        el('div', { class: 'ring-wrap', 'aria-hidden': 'true' }, [el('div', { class: 'ring' }), el('span', { id: 'ringNum', text: total0 ? Math.round(done0 / total0 * 100) + '%' : '' })]),
         day.blocks ? editButton() : null
       ])
     ]),
     body
   ]));
+  view.lastChild.style.setProperty('--pct', (total0 ? Math.round(done0 / total0 * 100) : 0) + '%');
   if (day.blocks && day.home) view.insertBefore(el('p', { class: 'note', text: 'Pair of DBs, mat, armchair. Too light? Slow the lowering, add reps.' }), view.firstChild);
   view.appendChild(el('section', { class: 'card now-card', id: 'nowCard', 'aria-label': 'Current exercise' }));
   view.appendChild(logForm());
@@ -1209,7 +1285,25 @@ function renderNav() {
   var isHome = state.route === 'home';
   nav.style.gridTemplateColumns = isHome ? 'repeat(3, 1fr)' : '';
   nav.setAttribute('aria-label', isHome ? 'Home workouts' : 'Training days');
-  (isHome ? HOME : DAYS.concat([REST])).forEach(function (d) {
+  if (!isHome) {
+    nav.classList.add('week');
+    var ws = new Date(); ws.setDate(ws.getDate() - ws.getDay());
+    var picked = false;
+    ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (wl, i) {
+      var dt = new Date(ws); dt.setDate(ws.getDate() + i);
+      var n = WEEK[i], d = dayByN(n), isToday = i === new Date().getDay();
+      var a = el('a', { href: '#' + hashFor(n), 'aria-label': dt.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + (n ? d.short : 'stretch') });
+      a.appendChild(el('span', { class: 'wk-l', text: wl }));
+      a.appendChild(el('b', { class: 'tile', 'aria-hidden': 'true', text: String(dt.getDate()) }));
+      a.appendChild(el('span', { text: n ? d.short : 'Rest' }));
+      if (doneThisWeek(n)) { var bd = el('span', { class: 'did' }); bd.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3L9.5 3.6"/></svg>'; a.appendChild(bd); }
+      if (isToday) a.classList.add('today');
+      if (state.route === 'day' && state.day === n && !picked && (n !== 0 || isToday || i === 6)) { a.setAttribute('aria-current', 'page'); picked = true; }
+      nav.appendChild(a);
+    });
+  } else nav.classList.remove('week');
+  if (!isHome) { /* week strip done */ } else
+  (HOME).forEach(function (d) {
     var a = el('a', { href: '#' + hashFor(d.n), 'aria-label': dayLabel(d) });
     var cc = colOf(d); a.style.setProperty('--c', cc[0]); a.style.setProperty('--k', cc[1]);
     a.appendChild(el('b', { class: 'tile', 'aria-hidden': 'true', text: d.letter || (d.n ? String(d.n) : 'R') }));
