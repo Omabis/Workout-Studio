@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.omabis.workoutstudio'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.omabis.workoutstudio'
+        minSdk 24
+        targetSdk 35
+        // CI passes the build number so every new APK installs over the last one.
+        versionCode (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+        versionName "1.${System.getenv('BUILD_NUMBER') ?: '0'}"
+    }
+
+    // Signing comes from the environment so no key ever enters this public repo.
+    def keystorePath = System.getenv('WS_KEYSTORE')
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('WS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('WS_KEY_ALIAS')
+                keyPassword System.getenv('WS_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystorePath) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Opens Workout Studio in Chrome (Trusted Web Activity), so your Claude sign-in carries over.
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
