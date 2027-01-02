@@ -11,8 +11,8 @@ android {
         minSdk 24
         targetSdk 35
         // CI passes the build number so every new APK installs over the last one.
-        versionCode (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
-        versionName "1.${System.getenv('BUILD_NUMBER') ?: '0'}"
+        versionCode = Integer.parseInt(System.getenv('BUILD_NUMBER') ?: '1')
+        versionName = "1." + (System.getenv('BUILD_NUMBER') ?: '0')
     }
 
     // Signing comes from the environment so no key ever enters this public repo.
